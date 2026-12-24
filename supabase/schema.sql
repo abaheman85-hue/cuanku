@@ -70,6 +70,17 @@ as $$
   select coalesce(nullif(current_setting('request.headers', true), '')::jsonb ->> 'x-cuanku-space-code', '');
 $$;
 
+-- Supabase proyek baru tidak selalu memberi hak ke role anon/authenticated secara default.
+-- Grant ini tetap aman karena seluruh akses dibatasi oleh policy RLS di bawah.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on
+  public.shared_spaces,
+  public.shared_members,
+  public.shared_goals,
+  public.shared_deposits
+  to anon, authenticated;
+grant select, insert on public.shared_audit to anon, authenticated;
+
 alter table public.shared_spaces enable row level security;
 alter table public.shared_members enable row level security;
 alter table public.shared_goals enable row level security;
