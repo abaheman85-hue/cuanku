@@ -41,6 +41,16 @@ Tampilan memakai gaya neobrutalist dengan latar kuning mentega `#FFE76A`, pola t
 - Banner langsung terlihat di aplikasi; notifikasi browser bersifat best-effort saat aplikasi terbuka.
 - Anggaran **hanya memberi peringatan**, tidak memblokir transaksi dan tidak memotong saldo.
 
+### Tabungan Bersama (opsional, butuh Supabase)
+- Halaman **Bersama** untuk nabung bareng pasangan di dua HP tanpa kirim file JSON.
+- Satu orang **membuat ruang** dan mendapat **kode undangan**; pasangan **gabung pakai kode** tersebut.
+- Catat setoran: **siapa, berapa, kapan**, dan catatan opsional.
+- **Streak mingguan**: lanjut kalau dua-duanya menyetor minimal sekali dalam minggu yang sama.
+- **Riwayat transparan**: setiap tambah/ubah/hapus target maupun setoran tercatat (siapa, kapan, aksi).
+- **Estimasi target tercapai** dihitung dari rata-rata setoran mingguan.
+- **Offline tetap bisa input**: perubahan masuk antrean lokal lalu dikirim otomatis saat online; saat online, perubahan pasangan muncul otomatis (real-time via broadcast + sinkron periodik).
+- Data pribadi (transaksi, anggaran, wishlist, tabungan pribadi) **tetap 100% lokal** di IndexedDB dan tidak ikut ke Supabase.
+
 ### Pengaturan
 - Pengingat harian dengan jam yang bisa diatur dan sakelar aktif/nonaktif.
 - Izin notifikasi browser dan tombol uji notifikasi.
@@ -139,6 +149,37 @@ Catatan penting:
 
 Jika tidak ingin memasang Git, buka repo GitHub → **Add file → Upload files**, lalu tarik **isi** folder `dist/` (bukan foldernya) ke sana. Setelah itu atur **Settings → Pages → Deploy from a branch → `main` / `root`**. Cara ini bekerja, tetapi setiap pembaruan harus mengunggah ulang file hasil build secara manual.
 
+## Menyiapkan Tabungan Bersama dengan Supabase
+
+Fitur ini **opsional**. Tanpa konfigurasi, seluruh aplikasi tetap offline seperti biasa.
+
+1. Buat proyek gratis di <https://supabase.com> (paket free tier; syarat & kuota mengikuti kebijakan Supabase).
+2. Buka **SQL Editor**, jalankan seluruh isi `supabase/schema.sql` (membuat tabel, index, dan kebijakan RLS berbasis kode ruang).
+3. Salin `.env.example` menjadi `.env`, lalu isi:
+   ```env
+   VITE_SUPABASE_URL=https://xxxx.supabase.co
+   VITE_SUPABASE_ANON_KEY=eyJ...
+   ```
+   Keduanya ada di **Project Settings → API**. `anon key` aman ditaruh di aplikasi karena akses dibatasi RLS oleh kode ruang.
+4. Jalankan ulang `npm run dev` atau build ulang aplikasi, lalu buka menu **Bersama**.
+5. Orang pertama pilih **Buat ruang**, bagikan **kode ruang** ke pasangan. Orang kedua pilih **Gabung pakai kode**.
+
+Untuk APK yang di-build GitHub Actions, simpan dua nilai di atas sebagai **Repository secrets** dengan nama `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
+
+Catatan keamanan: kode ruang berfungsi sebagai kunci akses bersama. Jangan bagikan ke orang lain. RLS membatasi query hanya ke ruang yang kodenya cocok, tetapi siapa pun yang mengetahui kode bisa membaca/menulis ruang tersebut.
+
+## Build APK Android (tanpa Play Store)
+
+Proyek ini sudah disiapkan dengan **Capacitor** (`capacitor.config.ts` + folder `android/`) dan alur kerja `.github/workflows/build-apk.yml`.
+
+1. Simpan secret Supabase (jika memakai fitur Bersama) di **Settings → Secrets and variables → Actions**.
+2. Buka tab **Actions → Build APK CuanKu → Run workflow**.
+3. Setelah selesai, buka **Actions → run terakhir → Artifacts → `cuanku-apk`** untuk mengunduh `cuanku.apk`.
+   APK juga dilampirkan di **Releases** dengan tag `apk-latest`.
+4. Kirim link release/artifact ke HP Android, unduh, lalu buka file APK-nya (izinkan pemasangan dari sumber tidak dikenal bila diminta).
+
+APK ini **debug build**, tidak ditandatangani kunci Play Store, jadi tidak untuk distribusi Play Store — cukup untuk dipasang langsung di HP kamu & pasangan.
+
 ## Memasang sebagai aplikasi (PWA)
 
 1. Buka CuanKu di browser (Chrome, Edge, Safari, atau browser pendukung PWA lainnya).
@@ -164,7 +205,8 @@ Pengingat harian dan peringatan anggaran bersifat **best-effort**:
 - Impor **mengganti seluruh data** yang ada di perangkat saat itu dan selalu meminta konfirmasi. Selalu buat backup sebelum mengimpor.
 - Format impor tetap kompatibel dengan backup **CuanKu v1** dari aplikasi lama (termasuk foto wishlist pada peta `images`/`image_file`), **v2**, dan **v3**.
 - Pembaruan skema bersifat aditif: transaksi, wishlist, kategori, dan pengaturan lama tidak dihapus saat aplikasi diperbarui.
-- Data tidak disinkronkan ke perangkat lain. Pindahkan data dengan ekspor lalu impor.
+- Data pribadi tidak disinkronkan ke perangkat lain. Pindahkan data dengan ekspor lalu impor.
+- Khusus fitur **Tabungan Bersama** (jika diaktifkan), data target, setoran, dan riwayatnya disimpan di Supabase agar bisa dilihat berdua; backup JSON lokal tidak mencakup data bersama ini.
 - Menghapus data situs di browser (clear site data) juga menghapus data CuanKu. Rutinlah membuat backup.
 
 ## Struktur proyek
@@ -197,4 +239,6 @@ Unit test mencakup format uang, tanggal, aturan masa tunggu dan perkiraan tabung
 
 ## Privasi
 
-CuanKu tidak mengirim data ke mana pun. Satu-satunya tautan keluar adalah tautan toko yang kamu isi sendiri pada wishlist; tautan itu dibuka di tab baru hanya saat kamu menekannya.
+Tanpa fitur Tabungan Bersama, CuanKu tidak mengirim data ke mana pun. Satu-satunya tautan keluar adalah tautan toko yang kamu isi sendiri pada wishlist; tautan itu dibuka di tab baru hanya saat kamu menekannya.
+
+Jika fitur **Tabungan Bersama** diaktifkan, hanya data ruang bersama (nama anggota, target, setoran, dan riwayat aktivitas) yang dikirim ke proyek Supabase milikmu saat ada koneksi internet. Transaksi, anggaran, wishlist, dan tabungan pribadi tetap tersimpan lokal.

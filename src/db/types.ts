@@ -232,3 +232,93 @@ export interface ParsedBackup {
   savingsGoals: SavingsGoal[];
   savingsDeposits: SavingsDeposit[];
 }
+
+// ---------------------------------------------------------------------------
+// Tabungan bersama (Supabase + cache lokal / antrean offline)
+// ---------------------------------------------------------------------------
+
+export interface SharedMember {
+  id: string;
+  space_id: string;
+  name: string;
+  role: 'owner' | 'member';
+  created_at: string;
+}
+
+export interface SharedGoal {
+  id: string;
+  space_id: string;
+  name: string;
+  target_amount: number;
+  note: string | null;
+  cadence: 'weekly';
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface SharedDeposit {
+  id: string;
+  space_id: string;
+  goal_id: string;
+  member_id: string;
+  amount: number;
+  date: string;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  /** ID transaksi pribadi terkait; hanya lokal, tidak pernah dikirim ke Supabase. */
+  local_transaction_id?: number | null;
+}
+
+export interface SharedAudit {
+  id: string;
+  space_id: string;
+  goal_id: string | null;
+  member_id: string;
+  action: 'create' | 'update' | 'delete';
+  entity: 'goal' | 'deposit';
+  entity_id: string;
+  summary: string;
+  created_at: string;
+}
+
+export interface SharedSpace {
+  id: string;
+  code: string;
+  name: string;
+  created_at: string;
+}
+
+export interface SharedConfig {
+  spaceId: string;
+  spaceCode: string;
+  spaceName: string;
+  memberId: string;
+  memberName: string;
+}
+
+export interface SharedOutboxItem {
+  id?: number;
+  kind: 'goal_upsert' | 'deposit_upsert' | 'deposit_delete' | 'audit_insert';
+  payload: string;
+  created_at: string;
+}
+
+export interface SharedDepositView extends SharedDeposit {
+  member_name: string;
+}
+
+export interface SharedGoalView extends SharedGoal {
+  saved: number;
+  remaining: number;
+  percent: number;
+  mySaved: number;
+  partnerSaved: number;
+  deposits: SharedDepositView[];
+  streak: number;
+  estimatedDate: string | null;
+  estimatedLabel: string;
+}

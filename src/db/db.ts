@@ -8,6 +8,12 @@ import type {
   SavingsDeposit,
   SavingsGoal,
   Setting,
+  SharedAudit,
+  SharedDeposit,
+  SharedGoal,
+  SharedMember,
+  SharedOutboxItem,
+  SharedSpace,
   Transaction,
   WishlistItem,
 } from './types';
@@ -25,6 +31,12 @@ export class CuanKuDatabase extends Dexie {
   budgetAlerts!: Table<BudgetAlert, number>;
   savingsGoals!: Table<SavingsGoal, number>;
   savingsDeposits!: Table<SavingsDeposit, number>;
+  sharedSpaces!: Table<SharedSpace, string>;
+  sharedMembers!: Table<SharedMember, string>;
+  sharedGoals!: Table<SharedGoal, string>;
+  sharedDeposits!: Table<SharedDeposit, string>;
+  sharedAudit!: Table<SharedAudit, string>;
+  sharedOutbox!: Table<SharedOutboxItem, number>;
 
   constructor(name = 'cuanku') {
     super(name);
@@ -60,6 +72,16 @@ export class CuanKuDatabase extends Dexie {
     this.version(3).stores({
       savingsGoals: '++id, created_at, reward_claimed_at',
       savingsDeposits: '++id, goal_id, date, created_at',
+    });
+
+    // Aditif: cache lokal + antrean sinkron untuk tabungan bersama (Supabase).
+    this.version(4).stores({
+      sharedSpaces: 'id, code',
+      sharedMembers: 'id, space_id',
+      sharedGoals: 'id, space_id, updated_at, deleted_at',
+      sharedDeposits: 'id, space_id, goal_id, member_id, date, updated_at, deleted_at',
+      sharedAudit: 'id, space_id, goal_id, created_at',
+      sharedOutbox: '++id, kind, created_at',
     });
   }
 }
@@ -105,6 +127,12 @@ export async function resetDatabase(database: CuanKuDatabase = db): Promise<void
       database.budgetAlerts,
       database.savingsGoals,
       database.savingsDeposits,
+      database.sharedSpaces,
+      database.sharedMembers,
+      database.sharedGoals,
+      database.sharedDeposits,
+      database.sharedAudit,
+      database.sharedOutbox,
     ],
     async () => {
       await Promise.all([
@@ -117,6 +145,12 @@ export async function resetDatabase(database: CuanKuDatabase = db): Promise<void
         database.budgetAlerts.clear(),
         database.savingsGoals.clear(),
         database.savingsDeposits.clear(),
+        database.sharedSpaces.clear(),
+        database.sharedMembers.clear(),
+        database.sharedGoals.clear(),
+        database.sharedDeposits.clear(),
+        database.sharedAudit.clear(),
+        database.sharedOutbox.clear(),
       ]);
     },
   );

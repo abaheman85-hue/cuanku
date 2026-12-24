@@ -3,7 +3,7 @@
    ========================================================================== */
 
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   /* Latar aplikasi — ubah di sini (dan THEME di src/lib/theme.ts). */
   --bg: #ffe76a;
   --bg-deep: #e8cc45;
@@ -339,7 +339,7 @@ ol {
   bottom: calc(10px + env(safe-area-inset-bottom));
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 3px;
   padding: 5px;
   background: var(--paper);
@@ -2849,14 +2849,14 @@ ol {
 
   .bottom-nav__item {
     min-height: 48px;
-    padding: 4px 1px;
-    font-size: 9px;
-    letter-spacing: -0.02em;
+    padding: 4px 0;
+    font-size: 8px;
+    letter-spacing: -0.03em;
   }
 
   .bottom-nav__item svg {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
   }
 
   .tx-row {

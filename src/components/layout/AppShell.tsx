@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Gift, Home, Lock, ReceiptText, Settings, Target } from 'lucide-react';
+import { Gift, Home, Lock, ReceiptText, Settings, Target, Users } from 'lucide-react';
 import { CuanMark } from '../Mascot';
 import { BudgetAlertBanner } from '../BudgetAlertBanner';
 import { PullToRefresh } from '../PullToRefresh';
@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { to: '/transaksi', label: 'Transaksi', icon: ReceiptText, end: false },
   { to: '/anggaran', label: 'Anggaran', icon: Target, end: false },
   { to: '/wishlist', label: 'Wishlist', icon: Gift, end: false },
+  { to: '/bersama', label: 'Bersama', icon: Users, end: false },
   { to: '/pengaturan', label: 'Pengaturan', icon: Settings, end: false },
 ] as const;
 
